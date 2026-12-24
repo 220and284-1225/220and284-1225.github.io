@@ -294,6 +294,28 @@ body.modal-open {overflow:hidden;}
 })();
 
 </script>
+<script type="application/octet-stream" id="sealedLetter">
+Mk/mO3ki6U+ChzuU1dCrxTao9bpUqwyyyCDk+khdcFUeFKsOZWAcb7Jguv2AFgN+VRnJjvs2d8hIUpv4s2bhPLY52xz5fBO3
+0h+3dky5JTNpOew3fhu9GkHBRmzcXjXRdprr2BM9rqAgxxTQjMzKbVD8eYEiz9Br+FRU7auGs5dO5+LjW/cMdL1koCaFRMcc
+GjklcYjaIWK9THjIWXw+mVR6oFNnS0FoeEmmKGlDQDdn6I4COcRQdlq4UeT0NKOJe8lJ6L8ItEUImz3gQA7ivT85KGO6CR6o
+H5QGvYy44YXwWeOruoADjmOvRfDipcEJe3O5isGaF1u0UvW2VWMgtL/bzrhJujWt3ExR9vnzVHlA1/a5D6Ikn5dhqjj7lxI3
+4a4I2w/ZVcvNYyg0vDHMF0jVwHlOJtA3NQzy1aYMGlxoA6rFAzilJYnrFGbodV8rcgoCM5Wmfrv5FJASoOF5D4/eP6sZw14y
+oQK9YjM6D237PutgJV4VKRHFq+lvlzmJNS2g3ADvkbGD9qCKi9a4uVRwwKghAMdlO8Xu5FDrLho0zseZLV0XmjKOYygQx3Q/
+K9WcLVvJZlNRKxsx0Sm1l29VZdFw8anx9dWrg3QxiOj+nsWWZDHt0zYjKcvOdE5hvLGwMSuaAQUlmBIfCLjMWWOEbbPKNqFg
+bu5I6OQio2+8cYzTHPefhzpG3d2Kf0O1mxdxEepbELPcN9uoiE/t3ag8xlPitTHFDUKXzTYipfFwtWAQX5V7Rr0D3qZnKdut
+jGJtzj2Byyv79KQhxxU0Hdc/f7aO3lqWLqL6+aoTdqTO4UPYqkav9KJPOAVAwbUEY0nON29RcKmI8txpm+dYmWymcgcFRb7j
+/VL9DpZarRZ3PeiGvg2SdyLUIX0rcwUfOWtBk9fsBkDEI97ymjOM0C6okvecB66XZDnLwJdKt9gKqAeScMexVPTDrWY2PSnP
+qYJqg2WP6JyI6H7d7TjJMIRlqj/sVKH5ADTs0BOokyoolqawGKkZxaVF3uy0g7osPQrbqCr5HT9klazebEecEfn33LfZC1Ly
+R/hxSsgB56gVr2sBeJyOzaJ2yVx6H3KwzReG3vue5Ts0gYmv5a0E0yUhtrZ3NIjdsg+8S66WB63HiIn5tqgi3dA0mtW2jP3N
+qFwjUcZr+qA35w8mh9F7yVL1UxjhbSxyGhyARvVJtDw6uxl+dVDIJogHfV2lvkdo1nXUtvpMA0Y2aUtduXxK4tm+CJaOKFn/
+Jw3NdL7aLtnn3gerXAgmjSEBLU0lRSBEkEIJcn3VsBq03AKvezqGBz8nwqlHjT3e0ztHtE/n38FvZE/BU0efFNGt+BpV5qaw
+Kw8EwTkbOM9iRqCzRc+jHIpgDu8dyYpEgBqOlN1tCDEb1FMqV+SFlXqK9LyR7ljEzqwWk6I4NGcLkRVQy3yd7UsyYUCkL2c4
+GdYtsZ+ww8y1Gn9L7gcSIxt1Zu2sJLn54nUFN5LRNG3UHDFcY1J7z8KnFxEpaTJHVijv6vZ1A+mMARdNRiRwnVh2gE1v4GKO
+CgE2fzarBNtUCgZoZP1mjdFG4Bkx3k3vdChRdTerigaeZyFvkSlpk15RsxE7YOsjWUpu4wkO1+OCw9MesVXGcI7g20U3pV34
+x5Fml8VOGHxBAUnBfw1RQ9jT0++JCSzd/ZMQOiGeccEk82nsSa8GzGCnCWuYQL0aq61DBJv3iJCeJ4j5nVS4XOSFeYZ8T1DM
+oMUatZ5VAkuyAT7vp64H8U5CVJsumNsr6mxZcki0qvyEJPnqfpe0pqSu+AEtZN5xu9de3WqK5SxGPmvyWMoqaNEMwP/4gIyU
+vzEMkQDKEgpLhwmhUuQPakM0wRZnJap2cUJNAJe03BXqZ+Zfq91p3EKjJgW9zgKZuS/VvN0Z
+</script>
 <script>
 (function () {
   'use strict';
@@ -335,9 +357,45 @@ body.modal-open {overflow:hidden;}
     try{var data=JSON.parse(localStorage.getItem(draftKey));if(data){recipient.value=typeof data.recipient==='string'?data.recipient.slice(0,35):'';message.value=typeof data.message==='string'?data.message.slice(0,600):'';sender.value=typeof data.sender==='string'?data.sender.slice(0,35):'';}}catch(e){}
     $('charCount').textContent=message.value.length;
   }
+  // The first 12 bytes are the IV. The key is only in the shared URL fragment.
+  async function unseal(fragment){
+    function bytes(base64){
+      return Uint8Array.from(atob(base64),function(c){return c.charCodeAt(0);});
+    }
+    var packed=bytes($('sealedLetter').textContent);
+    var key=await window.crypto.subtle.importKey('raw',bytes(fragment+'=='),'AES-GCM',false,['decrypt']);
+    var clear=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:packed.slice(0,12)},key,packed.slice(12));
+    var data=JSON.parse(new TextDecoder().decode(clear));
+    if(!valid(data))throw new Error('Invalid letter');
+    return data;
+  }
+  var revision=0;
   function configure(){
-    // Preserve all personalized links made in earlier versions.
-    received=decode(getParam(location.hash,'wish')||getParam(location.search,'wish'));
+    var current=++revision,fragment=location.hash.slice(1);
+    if(!/^[a-zA-Z0-9]{22}$/.test(fragment)){
+      // Preserve all personalized links made in earlier versions.
+      displayWish(decode(getParam(location.hash,'wish')||getParam(location.search,'wish')));
+      return;
+    }
+    received=null;
+    $('openLetter').disabled=true;
+    $('writeWish').hidden=true;
+    $('newWish').hidden=true;
+    $('subtitle').textContent='正在打开圣诞祝福…';
+    $('envelopeCaption').textContent='请稍候';
+    $('footerText').textContent='';
+    unseal(fragment).then(function(data){
+      if(current===revision)displayWish(data);
+    },function(){
+      if(current!==revision)return;
+      $('subtitle').textContent='这封信暂时无法打开。';
+      $('envelopeCaption').textContent='请检查链接';
+      $('footerText').textContent='请复制完整链接，在最新版浏览器中打开。';
+    });
+  }
+  function displayWish(data){
+    received=data;
+    $('openLetter').disabled=false;
     $('subtitle').textContent=received?'有一份特别的圣诞祝福，正在等你。':'把想说的话，藏进圣诞树上的信封里。';
     $('envelopeCaption').textContent=received?'打开你的祝福':'点开信封';
     $('openLetter').setAttribute('aria-label',received?'打开你的圣诞祝福':'点开圣诞信封');
